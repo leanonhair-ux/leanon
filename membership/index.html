@@ -362,6 +362,19 @@
   function clearLogoutFlag(){ try{ localStorage.removeItem(LOGOUT_KEY); }catch(_){} }
   function loggedOut(){ try{ return localStorage.getItem(LOGOUT_KEY)==="1"; }catch(_){ return false; } }
   async function doLogin(id,pw){ return await sb.auth.signInWithPassword({ email:toEmail(id), password:pw }); }
+  // 저장 직전 세션 보장: 만료임박/만료 시 갱신, 안되면 저장된 계정으로 재로그인 (태블릿 장시간 방치 대비)
+  async function ensureSession(){
+    try{
+      const { data:{ session } } = await sb.auth.getSession();
+      const soon = session && session.expires_at && (session.expires_at*1000 - Date.now() < 120000); // 2분 이내 만료
+      if(session && !soon) return true;
+      const { data, error } = await sb.auth.refreshSession();
+      if(!error && data && data.session) return true;
+    }catch(_){}
+    const saved = loadCreds();
+    if(saved && saved.id){ try{ const { error } = await doLogin(saved.id, saved.pw); if(!error) return true; }catch(_){} }
+    return false;
+  }
 
   async function init(){
     const { data:{ session } } = await sb.auth.getSession();
@@ -683,6 +696,7 @@
 
     const sig = $("sigpad").toDataURL("image/png");
     $("txSave").disabled = true;
+    if(!(await ensureSession())){ err("로그인 세션이 만료됐어요. 좌측 상단 로그아웃 후 다시 로그인해 주세요."); $("txSave").disabled=false; return; }
     // 충전 → 사용 순서로 원장 기록 (잔액 스냅샷 순차 반영), 서명은 동일 1개
     let running = bal;
     const rows = [];
@@ -728,6 +742,7 @@
     if(!name){ $("memErr").textContent="이름을 입력해 주세요."; return; }
     const payload = { name, phone:$("mPhone").value.trim()||null, memo:$("mMemo").value.trim()||null };
     $("memSave").disabled=true;
+    if(!(await ensureSession())){ $("memErr").textContent="로그인 세션이 만료됐어요. 다시 로그인해 주세요."; $("memSave").disabled=false; return; }
     if(memMode==="new"){
       const { data, error } = await sb.from("pass_members").insert({...payload, balance:0}).select().single();
       $("memSave").disabled=false;
