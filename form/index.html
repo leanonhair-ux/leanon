@@ -31,7 +31,6 @@
 
   #appView{display:none; padding-bottom:120px}
 
-  /* 상단바 */
   .topbar{position:sticky; top:0; z-index:5; background:rgba(255,255,255,.92); backdrop-filter:blur(8px);
           border-bottom:1px solid var(--line); padding:12px 18px; display:flex; align-items:center; gap:12px}
   .topbar .toplogo{height:22px; width:auto; display:block}
@@ -39,7 +38,7 @@
   .topbar .spacer{flex:1}
   .topbar button{border:1px solid var(--line); background:#fff; border-radius:8px; padding:9px 13px; font-size:13px; cursor:pointer; white-space:nowrap}
 
-  /* 홈(서식 선택) */
+  /* 홈 */
   .home{max-width:720px; margin:26px auto; padding:0 16px}
   .home h1{font-size:19px; font-weight:800; letter-spacing:1px; margin:6px 2px 4px}
   .home .desc{color:var(--muted); font-size:13px; margin:0 2px 20px}
@@ -51,14 +50,19 @@
   .formcard .s{font-size:12.5px; color:var(--muted); margin-top:3px}
   .formcard .go{margin-left:auto; color:var(--muted); font-size:20px}
 
+  /* 언어 선택 */
+  .langbar{max-width:720px; margin:16px auto 0; padding:0 16px; display:flex; gap:8px; justify-content:center; flex-wrap:wrap}
+  .langbar button{border:1px solid var(--line); background:#fff; border-radius:30px; padding:9px 16px; font-size:13.5px; font-weight:700; color:var(--muted); cursor:pointer}
+  .langbar button.active{background:var(--ink); color:#fff; border-color:var(--ink)}
+
   /* 문서 */
-  .paper{max-width:720px; margin:22px auto; background:var(--card); border:1px solid var(--line);
+  .paper{max-width:720px; margin:14px auto 22px; background:var(--card); border:1px solid var(--line);
          border-radius:8px; padding:46px 54px 40px; box-shadow:0 10px 30px rgba(28,26,23,.06)}
-  .doc-title{text-align:center; font-size:26px; font-weight:800; letter-spacing:8px; margin-bottom:34px}
+  .doc-title{text-align:center; font-size:26px; font-weight:800; letter-spacing:6px; margin-bottom:34px}
   .lead{font-size:15.5px; line-height:2.4}
   .spec{margin:26px 0 10px; border-top:1px solid var(--line); border-bottom:1px solid var(--line); padding:18px 0}
   .spec .row{display:flex; gap:10px; font-size:14.5px; line-height:1.9; padding:3px 0}
-  .spec .row .k{flex:0 0 96px; color:var(--muted); font-weight:700}
+  .spec .row .k{flex:0 0 120px; color:var(--muted); font-weight:700}
   .spec .row .v{flex:1}
   .notes{margin:16px 0 20px; font-size:13px; color:#6f685c; line-height:1.95}
   .notes li{list-style:none; text-indent:-12px; padding-left:12px}
@@ -86,8 +90,8 @@
   .sigclear{position:absolute; top:8px; right:10px; border:1px solid var(--line); background:#fff; border-radius:7px; font-size:11.5px; color:var(--muted); padding:5px 9px; cursor:pointer}
 
   @media(max-width:620px){
-    .paper{padding:30px 22px 30px; margin:14px auto; border-radius:0}
-    .doc-title{font-size:21px; letter-spacing:5px}
+    .paper{padding:30px 22px 30px; margin:12px auto; border-radius:0}
+    .doc-title{font-size:21px; letter-spacing:4px}
     .signgrid{grid-template-columns:1fr}
   }
 
@@ -96,7 +100,6 @@
   .actionbar .inner{width:100%; max-width:720px; display:flex; gap:10px}
   .abtn{flex:1; border:1px solid var(--line); background:#fff; border-radius:12px; padding:15px; font-size:15px; font-weight:700; cursor:pointer}
   .abtn.primary{flex:2; border:none; background:var(--ink); color:#fff}
-  .abtn.danger{border:none; background:var(--danger); color:#fff}
   .abtn:disabled{opacity:.4}
   #saveErr{color:var(--danger); font-size:13px; text-align:center; min-height:16px; margin:2px 0}
 
@@ -142,7 +145,7 @@
     @page{ size:A4; margin:14mm }
     html,body{background:#fff}
     #appView{padding:0}
-    .topbar,.actionbar,.toast,.sigclear,.sighint,.vhead,#saveErr{display:none !important}
+    .topbar,.actionbar,.toast,.sigclear,.sighint,.vhead,#saveErr,.langbar{display:none !important}
     .viewer{position:static; overflow:visible}
     .paper{box-shadow:none; border:none; margin:0; max-width:none; padding:0}
     .sigpad,.sigimg{border:1px solid #d8d2c8}
@@ -175,7 +178,7 @@
     <button id="logoutBtn">로그아웃</button>
   </div>
 
-  <!-- 홈: 서식 선택 -->
+  <!-- 홈 -->
   <div id="homeView">
     <div class="home">
       <h1>서식 선택</h1>
@@ -184,7 +187,7 @@
         <div class="ic">✍️</div>
         <div>
           <div class="t">초상권 사용 동의서</div>
-          <div class="s">홍보촬영 동의 · 갑/을 전자서명 · 저장·조회</div>
+          <div class="s">홍보촬영 동의 · 갑/을 전자서명 · 한·중·일·영 · 저장·조회</div>
         </div>
         <div class="go">›</div>
       </div>
@@ -193,48 +196,54 @@
 
   <!-- 작성 폼 -->
   <div id="formView" hidden>
+    <div class="langbar" id="langbar">
+      <button data-l="ko" class="active">한국어</button>
+      <button data-l="zh">中文</button>
+      <button data-l="ja">日本語</button>
+      <button data-l="en">English</button>
+    </div>
     <div class="paper" id="paper">
-      <div class="doc-title">초상권 사용 동의서</div>
+      <div class="doc-title" id="docTitle">초상권 사용 동의서</div>
       <p class="lead">
-        본인 <input class="fill" id="owner1" placeholder="본인 성명" autocomplete="off" />
-        은(는) <input class="fill" id="shooter1" placeholder="촬영자" autocomplete="off" />
-        이(가) 촬영한 본인의 초상사진저작물과 관련하여 다음 매체에 그 저작물을 사용하는 데에 동의합니다.
+        <span id="lead_a">본인</span>
+        <input class="fill" id="owner1" placeholder="본인 성명" autocomplete="off" />
+        <span id="lead_b">은(는)</span>
+        <input class="fill" id="shooter1" placeholder="촬영자" autocomplete="off" />
+        <span id="lead_c">이(가) 촬영한 본인의 초상사진저작물과 관련하여 다음 매체에 그 저작물을 사용하는 데에 동의합니다.</span>
       </p>
       <div class="spec">
-        <div class="row"><span class="k">사용 매체명</span><span class="v">인쇄매체, 영상매체</span></div>
-        <div class="row"><span class="k">형태</span><span class="v">교육 및 미용실 홍보용 매체 (문서, 인스타그램 등의 SNS, 각종 블로그, 유튜브 등)</span></div>
-        <div class="row"><span class="k">사용형식</span><span class="v">홍보용 매체 이미지, 영상 삽입 및 업로드</span></div>
+        <div class="row"><span class="k" id="k1">사용 매체명</span><span class="v" id="v1">인쇄매체, 영상매체</span></div>
+        <div class="row"><span class="k" id="k2">형태</span><span class="v" id="v2">교육 및 미용실 홍보용 매체 (문서, 인스타그램 등의 SNS, 각종 블로그, 유튜브 등)</span></div>
+        <div class="row"><span class="k" id="k3">사용형식</span><span class="v" id="v3">홍보용 매체 이미지, 영상 삽입 및 업로드</span></div>
       </div>
       <ul class="notes">
-        <li>* 이미 업로드된 컨텐츠는 삭제 또는 수정 불가합니다.</li>
-        <li>* 권리자(을)가 원하지 않는 경우, 최초 업로드일로부터 1년 이후에는 해당 작업물을 재업로드하지 않습니다.</li>
+        <li id="note1">* 이미 업로드된 컨텐츠는 삭제 또는 수정 불가합니다.</li>
+        <li id="note2">* 권리자(을)가 원하지 않는 경우, 최초 업로드일로부터 1년 이후에는 해당 작업물을 재업로드하지 않습니다.</li>
       </ul>
-      <p class="clause">
-        저작물의 저작권 및 저작인접권은 사용자에게 귀속되고, 사용자는 저작물을 이용하여 2차 제작물 및 편집 제작물로
-        활용할 권리를 가진다. 권리자도 본인을 위한 홍보 목적으로 본 저작물을 활용할 수 있다.
-      </p>
+      <p class="clause" id="clause">저작물의 저작권 및 저작인접권은 사용자에게 귀속되고, 사용자는 저작물을 이용하여 2차 제작물 및 편집 제작물로 활용할 권리를 가진다. 권리자도 본인을 위한 홍보 목적으로 본 저작물을 활용할 수 있다.</p>
       <div class="dateline">
-        <input class="fill dfill" id="yy" inputmode="numeric" /> 년
-        <input class="fill dfill" id="mm" inputmode="numeric" /> 월
-        <input class="fill dfill" id="dd" inputmode="numeric" /> 일
+        <span id="dateLabel"></span>
+        <input class="fill dfill" id="yy" inputmode="numeric" /> <span id="sy">년</span>
+        <input class="fill dfill" id="mm" inputmode="numeric" /> <span id="sm">월</span>
+        <input class="fill dfill" id="dd" inputmode="numeric" /> <span id="sd">일</span>
       </div>
       <div class="signgrid">
         <div class="signbox">
-          <div class="shead"><span class="role">갑</span><span class="who">사용자</span></div>
-          <div class="nameline">성명 <input class="fill" id="userName" placeholder="사용자(상호)" autocomplete="off" /> 인</div>
+          <div class="shead"><span class="role" id="roleA">갑</span><span class="who" id="whoA">사용자</span></div>
+          <div class="nameline"><span class="t-nm">성명</span> <input class="fill" id="userName" placeholder="사용자(상호)" autocomplete="off" /> <span class="t-seal">인</span></div>
           <div class="sigwrap">
             <canvas class="sigpad" id="sigA"></canvas>
-            <div class="sighint">여기에 서명해 주세요</div>
-            <button type="button" class="sigclear" data-pad="A">지우기</button>
+            <div class="sighint t-sighint">여기에 서명해 주세요</div>
+            <button type="button" class="sigclear t-clr" data-pad="A">지우기</button>
           </div>
         </div>
         <div class="signbox">
-          <div class="shead"><span class="role">을</span><span class="who">권리자</span></div>
-          <div class="nameline">성명 <input class="fill" id="ownerName" placeholder="권리자 성명" autocomplete="off" /> 인</div>
+          <div class="shead"><span class="role" id="roleB">을</span><span class="who" id="whoB">권리자</span></div>
+          <div class="nameline"><span class="t-nm">성명</span> <input class="fill" id="ownerName" placeholder="권리자 성명" autocomplete="off" /> <span class="t-seal">인</span></div>
           <div class="sigwrap">
             <canvas class="sigpad" id="sigB"></canvas>
-            <div class="sighint">여기에 서명해 주세요</div>
-            <button type="button" class="sigclear" data-pad="B">지우기</button>
+            <div class="sighint t-sighint">여기에 서명해 주세요</div>
+            <button type="button" class="sigclear t-clr" data-pad="B">지우기</button>
           </div>
         </div>
       </div>
@@ -297,7 +306,86 @@
   const fmtDate = d => { const x=new Date(d); return `${x.getFullYear()}.${String(x.getMonth()+1).padStart(2,'0')}.${String(x.getDate()).padStart(2,'0')}`; };
   const ymd = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 
-  /* ── 인증 (상담/매니저/정액권과 동일 계정) ── */
+  /* ── 언어팩 ── */
+  const LANG = {
+    ko:{ title:"초상권 사용 동의서",
+      lead_a:"본인", lead_b:"은(는)", lead_c:"이(가) 촬영한 본인의 초상사진저작물과 관련하여 다음 매체에 그 저작물을 사용하는 데에 동의합니다.",
+      k1:"사용 매체명", v1:"인쇄매체, 영상매체",
+      k2:"형태", v2:"교육 및 미용실 홍보용 매체 (문서, 인스타그램 등의 SNS, 각종 블로그, 유튜브 등)",
+      k3:"사용형식", v3:"홍보용 매체 이미지, 영상 삽입 및 업로드",
+      n1:"* 이미 업로드된 컨텐츠는 삭제 또는 수정 불가합니다.",
+      n2:"* 권리자(을)가 원하지 않는 경우, 최초 업로드일로부터 1년 이후에는 해당 작업물을 재업로드하지 않습니다.",
+      clause:"저작물의 저작권 및 저작인접권은 사용자에게 귀속되고, 사용자는 저작물을 이용하여 2차 제작물 및 편집 제작물로 활용할 권리를 가진다. 권리자도 본인을 위한 홍보 목적으로 본 저작물을 활용할 수 있다.",
+      dateLabel:"", y:"년", mo:"월", d:"일",
+      roleA:"갑", whoA:"사용자", roleB:"을", whoB:"권리자", nm:"성명", seal:"인",
+      phOwner:"본인 성명", phShooter:"촬영자", phUser:"사용자(상호)", phOwnerName:"권리자 성명",
+      sighint:"여기에 서명해 주세요", clr:"지우기", noSign:"서명 없음",
+      bReset:"초기화", bPrint:"인쇄 / PDF", bSave:"서명 저장",
+      eOwner:"본인(권리자) 성명을 입력해 주세요.", eSign:"권리자(을) 서명을 받아 주세요." },
+    zh:{ title:"肖像权使用同意书",
+      lead_a:"本人", lead_b:"，同意将由", lead_c:"拍摄的本人肖像摄影作品用于以下媒体。",
+      k1:"使用媒体名称", v1:"印刷媒体、影像媒体",
+      k2:"形态", v2:"教育及美发店宣传用媒体（文档、Instagram等社交媒体、各类博客、YouTube等）",
+      k3:"使用形式", v3:"在宣传媒体中插入及上传图片、影像",
+      n1:"* 已上传的内容无法删除或修改。",
+      n2:"* 如权利人（乙方）不希望，自首次上传之日起满一年后将不再重新上传该作品。",
+      clause:"作品的著作权及邻接权归使用者所有，使用者有权将作品用于二次制作及编辑制作。权利人亦可出于自身宣传目的使用本作品。",
+      dateLabel:"", y:"年", mo:"月", d:"日",
+      roleA:"甲", whoA:"使用者", roleB:"乙", whoB:"权利人", nm:"姓名", seal:"印",
+      phOwner:"本人姓名", phShooter:"拍摄者", phUser:"使用者（商号）", phOwnerName:"权利人姓名",
+      sighint:"请在此签名", clr:"清除", noSign:"无签名",
+      bReset:"重置", bPrint:"打印 / PDF", bSave:"保存签名",
+      eOwner:"请输入本人（权利人）姓名。", eSign:"请获取权利人（乙方）签名。" },
+    ja:{ title:"肖像権使用同意書",
+      lead_a:"本人", lead_b:"は、", lead_c:"が撮影した本人の肖像写真著作物について、以下の媒体での使用に同意します。",
+      k1:"使用媒体名", v1:"印刷媒体、映像媒体",
+      k2:"形態", v2:"教育および美容室の宣伝用媒体（文書、インスタグラム等のSNS、各種ブログ、YouTube等）",
+      k3:"使用形式", v3:"宣伝用媒体への画像・映像の挿入およびアップロード",
+      n1:"※ 既にアップロードされたコンテンツは削除または修正できません。",
+      n2:"※ 権利者（乙）が希望しない場合、最初のアップロード日から1年以降は当該作業物を再アップロードしません。",
+      clause:"著作物の著作権および著作隣接権は使用者に帰属し、使用者は著作物を利用して二次制作物および編集制作物として活用する権利を有する。権利者も本人の宣伝目的で本著作物を活用することができる。",
+      dateLabel:"", y:"年", mo:"月", d:"日",
+      roleA:"甲", whoA:"使用者", roleB:"乙", whoB:"権利者", nm:"氏名", seal:"印",
+      phOwner:"本人氏名", phShooter:"撮影者", phUser:"使用者（商号）", phOwnerName:"権利者氏名",
+      sighint:"こちらにご署名ください", clr:"消去", noSign:"署名なし",
+      bReset:"リセット", bPrint:"印刷 / PDF", bSave:"署名を保存",
+      eOwner:"本人（権利者）の氏名を入力してください。", eSign:"権利者（乙）の署名をお願いします。" },
+    en:{ title:"Portrait Rights Use Consent",
+      lead_a:"I,", lead_b:"hereby consent that my portrait photographs taken by", lead_c:"may be used in the following media.",
+      k1:"Media", v1:"Print media, video media",
+      k2:"Form", v2:"Educational and salon promotional media (documents, SNS such as Instagram, various blogs, YouTube, etc.)",
+      k3:"Usage", v3:"Insertion and upload of images and videos in promotional media",
+      n1:"* Content already uploaded cannot be deleted or modified.",
+      n2:"* If the rights holder (Party B) does not wish, the work will not be re-uploaded after one year from the date of first upload.",
+      clause:"The copyright and neighboring rights of the works belong to the User, and the User has the right to use the works for secondary and edited productions. The rights holder may also use these works for their own promotional purposes.",
+      dateLabel:"Date:", y:"/", mo:"/", d:"",
+      roleA:"A", whoA:"User", roleB:"B", whoB:"Rights Holder", nm:"Name", seal:"(sign)",
+      phOwner:"Your name", phShooter:"Photographer", phUser:"User (business)", phOwnerName:"Rights holder name",
+      sighint:"Please sign here", clr:"Clear", noSign:"No signature",
+      bReset:"Reset", bPrint:"Print / PDF", bSave:"Save",
+      eOwner:"Please enter the rights holder's name.", eSign:"Please obtain the rights holder's (Party B) signature." }
+  };
+  let curLang = "ko";
+  function applyLang(){
+    const L = LANG[curLang];
+    $("docTitle").textContent=L.title;
+    $("lead_a").textContent=L.lead_a; $("lead_b").textContent=L.lead_b; $("lead_c").textContent=L.lead_c;
+    $("k1").textContent=L.k1; $("v1").textContent=L.v1; $("k2").textContent=L.k2; $("v2").textContent=L.v2; $("k3").textContent=L.k3; $("v3").textContent=L.v3;
+    $("note1").textContent=L.n1; $("note2").textContent=L.n2; $("clause").textContent=L.clause;
+    $("dateLabel").textContent=L.dateLabel; $("sy").textContent=L.y; $("sm").textContent=L.mo; $("sd").textContent=L.d;
+    $("roleA").textContent=L.roleA; $("whoA").textContent=L.whoA; $("roleB").textContent=L.roleB; $("whoB").textContent=L.whoB;
+    document.querySelectorAll(".t-nm").forEach(e=>e.textContent=L.nm);
+    document.querySelectorAll(".t-seal").forEach(e=>e.textContent=L.seal);
+    document.querySelectorAll(".t-sighint").forEach(e=>e.textContent=L.sighint);
+    document.querySelectorAll(".t-clr").forEach(e=>e.textContent=L.clr);
+    $("owner1").placeholder=L.phOwner; $("shooter1").placeholder=L.phShooter; $("userName").placeholder=L.phUser; $("ownerName").placeholder=L.phOwnerName;
+    $("resetBtn").textContent=L.bReset; $("printBtn").textContent=L.bPrint; $("saveBtn").textContent=L.bSave;
+    document.querySelectorAll("#langbar button").forEach(b=> b.classList.toggle("active", b.dataset.l===curLang));
+    document.documentElement.lang = curLang;
+  }
+  document.querySelectorAll("#langbar button").forEach(b=> b.onclick=()=>{ curLang=b.dataset.l; applyLang(); });
+
+  /* ── 인증 ── */
   const CRED_KEY="leanon_admin_cred", LOGOUT_KEY="leanon_admin_logout";
   const toEmail = v => { v=(v||"").trim(); return v.includes("@")?v:v+"@leanon.co.kr"; };
   function saveCreds(id,pw){ try{ localStorage.setItem(CRED_KEY, btoa(unescape(encodeURIComponent(JSON.stringify({id,pw}))))); }catch(_){}}
@@ -364,10 +452,11 @@
 
   /* ── 서명 패드 ── */
   function makePad(canvas){
-    let ctx, drawing=false, inked=false, last=null;
+    let ctx, drawing=false, inked=false, last=null, W=0, H=0;
     function resize(){
       const r=canvas.getBoundingClientRect(), dpr=window.devicePixelRatio||1;
       const img=inked?canvas.toDataURL():null;
+      W=r.width; H=r.height;
       canvas.width=Math.round(r.width*dpr); canvas.height=Math.round(r.height*dpr);
       ctx=canvas.getContext("2d"); ctx.scale(dpr,dpr);
       ctx.lineWidth=2.4; ctx.lineCap="round"; ctx.lineJoin="round"; ctx.strokeStyle="#1c1a17";
@@ -379,8 +468,24 @@
     canvas.addEventListener("pointerup", ()=>drawing=false);
     canvas.addEventListener("pointercancel", ()=>drawing=false);
     resize();
-    return { clear(){ if(ctx)ctx.clearRect(0,0,canvas.width,canvas.height); inked=false; canvas.classList.remove("inked"); },
-             empty(){ return !inked; }, data(){ return inked?canvas.toDataURL("image/png"):null; }, resize };
+    return {
+      clear(){ if(ctx)ctx.clearRect(0,0,canvas.width,canvas.height); inked=false; canvas.classList.remove("inked"); },
+      empty(){ return !inked; }, data(){ return inked?canvas.toDataURL("image/png"):null; }, resize,
+      stampText(text){
+        if(ctx) ctx.clearRect(0,0,canvas.width,canvas.height);
+        ctx.save();
+        ctx.fillStyle="#1c1a17";
+        ctx.font='italic 700 34px "Apple SD Gothic Neo","Pretendard",system-ui,cursive';
+        ctx.textAlign="center"; ctx.textBaseline="middle";
+        ctx.translate(W/2, H/2); ctx.rotate(-0.045);
+        ctx.fillText(text, 0, -4);
+        ctx.strokeStyle="#1c1a17"; ctx.lineWidth=1.6; ctx.beginPath();
+        const w=Math.min(ctx.measureText(text).width+30, W-30);
+        ctx.moveTo(-w/2, 22); ctx.bezierCurveTo(-w/6,30, w/6,14, w/2,22); ctx.stroke();
+        ctx.restore();
+        inked=true; canvas.classList.add("inked");
+      }
+    };
   }
   let padA, padB;
   function setupForm(){
@@ -388,9 +493,12 @@
     $("shooter1").value=SHOP; $("userName").value=SHOP;
     $("yy").value=now.getFullYear(); $("mm").value=now.getMonth()+1; $("dd").value=now.getDate();
     $("owner1").value=""; $("ownerName").value=""; $("ownerName").dataset.auto="1"; $("saveErr").textContent="";
+    applyLang();
+    const prime = ()=>{ padA.resize(); padB.resize(); padB.clear(); padA.stampText(SHOP); };  // 갑(린온헤어) 기본 날인
     if(!padA){ padA=makePad($("sigA")); padB=makePad($("sigB"));
       document.querySelectorAll(".sigclear").forEach(b=> b.onclick=()=>(b.dataset.pad==="A"?padA:padB).clear());
-    } else { setTimeout(()=>{ padA.resize(); padB.resize(); padA.clear(); padB.clear(); },0); }
+      prime();
+    } else { setTimeout(prime,0); }
   }
   $("ownerName").addEventListener("input", ()=> $("ownerName").dataset.auto="0");
   $("owner1").addEventListener("input", ()=>{ const t=$("ownerName"); if(t.dataset.auto!=="0"){ t.value=$("owner1").value; t.dataset.auto="1"; }});
@@ -399,26 +507,35 @@
   $("resetBtn").onclick = ()=>{ if(!confirm("작성한 내용과 서명을 모두 지울까요?")) return; setupForm(); toast("초기화됨"); };
   $("printBtn").onclick = ()=>{ if($("owner1").value.trim()===""){ if(!confirm("본인 성명이 비어 있습니다. 그대로 인쇄할까요?")){ $("owner1").focus(); return; } } window.print(); };
 
-  /* ── 저장 ── */
+  /* ── 저장 (lang 컬럼 없어도 동작) ── */
+  async function insertConsent(payload){
+    let { error } = await sb.from("portrait_consents").insert(payload);
+    if(error && "lang" in payload && /lang/i.test(error.message||"")){
+      const { lang, ...rest } = payload;
+      ({ error } = await sb.from("portrait_consents").insert(rest));
+    }
+    return error;
+  }
   $("saveBtn").onclick = async ()=>{
+    const L=LANG[curLang];
     $("saveErr").textContent="";
     const owner=$("owner1").value.trim();
-    if(!owner){ $("saveErr").textContent="본인(권리자) 성명을 입력해 주세요."; $("owner1").focus(); return; }
-    if(padB.empty()){ $("saveErr").textContent="권리자(을) 서명을 받아 주세요."; return; }
+    if(!owner){ $("saveErr").textContent=L.eOwner; $("owner1").focus(); return; }
+    if(padB.empty()){ $("saveErr").textContent=L.eSign; return; }
     const yy=+$("yy").value||new Date().getFullYear(), mm=+$("mm").value||1, dd=+$("dd").value||1;
     const cdate=`${yy}-${String(mm).padStart(2,'0')}-${String(dd).padStart(2,'0')}`;
     $("saveBtn").disabled=true;
     if(!(await ensureSession())){ $("saveErr").textContent="로그인 세션이 만료됐어요. 로그아웃 후 다시 로그인해 주세요."; $("saveBtn").disabled=false; return; }
-    const { error } = await sb.from("portrait_consents").insert({
+    const error = await insertConsent({
       owner_name:owner, shooter:$("shooter1").value.trim()||null, user_name:$("userName").value.trim()||null,
-      consent_date:cdate, sign_owner:padB.data(), sign_user:padA.data(), created_by:staffEmail||null
+      consent_date:cdate, sign_owner:padB.data(), sign_user:padA.data(), lang:curLang, created_by:staffEmail||null
     });
     $("saveBtn").disabled=false;
     if(error){ $("saveErr").textContent="저장 실패: "+error.message; return; }
     toast("동의서 저장 완료"); setupForm();
   };
 
-  /* ── 목록 (날짜조회 + 일괄선택 삭제) ── */
+  /* ── 목록 ── */
   let listRows=[]; const selected=new Set();
   function setPreset(p){
     const now=new Date();
@@ -426,10 +543,7 @@
     else if(p==="month"){ $("fStart").value=ymd(new Date(now.getFullYear(),now.getMonth(),1)); $("fEnd").value=ymd(new Date(now.getFullYear(),now.getMonth()+1,0)); }
     else { $("fStart").value=""; $("fEnd").value=""; }
   }
-  async function showList(){
-    setView("list");
-    await loadList();
-  }
+  async function showList(){ setView("list"); await loadList(); }
   async function loadList(){
     selected.clear(); $("selAll").checked=false; updateSelUI();
     $("clist").innerHTML='<div class="empty">불러오는 중…</div>';
@@ -441,8 +555,7 @@
     if(e) q=q.lte("consent_date", e);
     const { data, error } = await q;
     if(error){ $("clist").innerHTML='<div class="empty">불러오기 실패: '+esc(error.message)+'</div>'; return; }
-    listRows=data||[];
-    renderList();
+    listRows=data||[]; renderList();
   }
   function renderList(){
     if(!listRows.length){ $("clist").innerHTML='<div class="empty">해당 기간에 저장된 동의서가 없습니다.</div>'; return; }
@@ -464,16 +577,11 @@
     $("delSel").textContent = n? `선택 삭제 (${n})` : "선택 삭제";
     $("selAll").checked = listRows.length>0 && n===listRows.length;
   }
-  $("selAll").onchange = e=>{
-    selected.clear();
-    if(e.target.checked) listRows.forEach(r=>selected.add(r.id));
-    renderList(); updateSelUI();
-  };
+  $("selAll").onchange = e=>{ selected.clear(); if(e.target.checked) listRows.forEach(r=>selected.add(r.id)); renderList(); updateSelUI(); };
   $("delSel").onclick = async ()=>{
     const ids=[...selected]; if(!ids.length) return;
     if(!confirm(`선택한 ${ids.length}건을 삭제할까요? 되돌릴 수 없습니다.`)) return;
-    $("delSel").disabled=true;
-    await ensureSession();
+    $("delSel").disabled=true; await ensureSession();
     const { error } = await sb.from("portrait_consents").delete().in("id", ids);
     if(error){ toast("삭제 실패: "+error.message); $("delSel").disabled=false; return; }
     toast(`${ids.length}건 삭제됨`); await loadList();
@@ -481,37 +589,36 @@
   $("fGo").onclick = loadList;
   document.querySelectorAll(".filterbar .preset").forEach(b=> b.onclick=()=>{ setPreset(b.dataset.preset); loadList(); });
 
-  /* ── 저장본 보기 ── */
+  /* ── 저장본 보기 (저장 당시 언어로) ── */
   let curView=null;
+  function docHTML(d){
+    const L = LANG[d.lang] || LANG.ko;
+    const sig = (src)=> src ? `<img class="sigimg" src="${src}" alt="sign" />`
+      : `<div class="sigimg" style="display:flex;align-items:center;justify-content:center;color:#cbc4b8;font-size:12px">${esc(L.noSign)}</div>`;
+    const dateStr = (d.consent_date||"").replace(/-/g,". ");
+    return `<div class="paper">
+      <div class="doc-title">${esc(L.title)}</div>
+      <p class="lead">${esc(L.lead_a)} <b>${esc(d.owner_name)}</b> ${esc(L.lead_b)} <b>${esc(d.shooter||'')}</b> ${esc(L.lead_c)}</p>
+      <div class="spec">
+        <div class="row"><span class="k">${esc(L.k1)}</span><span class="v">${esc(L.v1)}</span></div>
+        <div class="row"><span class="k">${esc(L.k2)}</span><span class="v">${esc(L.v2)}</span></div>
+        <div class="row"><span class="k">${esc(L.k3)}</span><span class="v">${esc(L.v3)}</span></div>
+      </div>
+      <ul class="notes"><li>${esc(L.n1)}</li><li>${esc(L.n2)}</li></ul>
+      <p class="clause">${esc(L.clause)}</p>
+      <div class="dateline">${esc(L.dateLabel)} ${esc(dateStr)}</div>
+      <div class="signgrid">
+        <div class="signbox"><div class="shead"><span class="role">${esc(L.roleA)}</span><span class="who">${esc(L.whoA)}</span></div>
+          <div class="nameline">${esc(L.nm)} <b style="flex:1">${esc(d.user_name||'')}</b> ${esc(L.seal)}</div>${sig(d.sign_user)}</div>
+        <div class="signbox"><div class="shead"><span class="role">${esc(L.roleB)}</span><span class="who">${esc(L.whoB)}</span></div>
+          <div class="nameline">${esc(L.nm)} <b style="flex:1">${esc(d.owner_name)}</b> ${esc(L.seal)}</div>${sig(d.sign_owner)}</div>
+      </div></div>`;
+  }
   async function openConsent(id){
     await ensureSession();
     const { data, error } = await sb.from("portrait_consents").select("*").eq("id",id).single();
     if(error){ toast("불러오기 실패"); return; }
-    curView=data;
-    const sig = (src,label) => src
-      ? `<img class="sigimg" src="${src}" alt="${label} 서명" />`
-      : `<div class="sigimg" style="display:flex;align-items:center;justify-content:center;color:#cbc4b8;font-size:12px">서명 없음</div>`;
-    $("vBody").innerHTML = `<div class="paper">
-      <div class="doc-title">초상권 사용 동의서</div>
-      <p class="lead">본인 <b>${esc(data.owner_name)}</b> 은(는) <b>${esc(data.shooter||'')}</b> 이(가) 촬영한 본인의 초상사진저작물과 관련하여 다음 매체에 그 저작물을 사용하는 데에 동의합니다.</p>
-      <div class="spec">
-        <div class="row"><span class="k">사용 매체명</span><span class="v">인쇄매체, 영상매체</span></div>
-        <div class="row"><span class="k">형태</span><span class="v">교육 및 미용실 홍보용 매체 (문서, 인스타그램 등의 SNS, 각종 블로그, 유튜브 등)</span></div>
-        <div class="row"><span class="k">사용형식</span><span class="v">홍보용 매체 이미지, 영상 삽입 및 업로드</span></div>
-      </div>
-      <ul class="notes">
-        <li>* 이미 업로드된 컨텐츠는 삭제 또는 수정 불가합니다.</li>
-        <li>* 권리자(을)가 원하지 않는 경우, 최초 업로드일로부터 1년 이후에는 해당 작업물을 재업로드하지 않습니다.</li>
-      </ul>
-      <p class="clause">저작물의 저작권 및 저작인접권은 사용자에게 귀속되고, 사용자는 저작물을 이용하여 2차 제작물 및 편집 제작물로 활용할 권리를 가진다. 권리자도 본인을 위한 홍보 목적으로 본 저작물을 활용할 수 있다.</p>
-      <div class="dateline">${(data.consent_date||'').replace(/-/g,' . ')}</div>
-      <div class="signgrid">
-        <div class="signbox"><div class="shead"><span class="role">갑</span><span class="who">사용자</span></div>
-          <div class="nameline">성명 <b style="flex:1">${esc(data.user_name||'')}</b> 인</div>${sig(data.sign_user,'갑')}</div>
-        <div class="signbox"><div class="shead"><span class="role">을</span><span class="who">권리자</span></div>
-          <div class="nameline">성명 <b style="flex:1">${esc(data.owner_name)}</b> 인</div>${sig(data.sign_owner,'을')}</div>
-      </div></div>`;
-    $("viewer").classList.add("open");
+    curView=data; $("vBody").innerHTML = docHTML(data); $("viewer").classList.add("open");
   }
   $("vBack").onclick = ()=> $("viewer").classList.remove("open");
   $("vPrint").onclick = ()=> window.print();
