@@ -527,7 +527,7 @@
     });
     $("saveBtn").disabled=false;
     if(error){ $("saveErr").textContent="저장 실패: "+error.message; return; }
-    toast("동의서 저장 완료"); setupForm();
+    toast("동의서 저장 완료"); setupForm(); await showList();
   };
 
   /* ── 목록 ── */
