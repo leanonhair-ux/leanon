@@ -75,7 +75,7 @@
   .dfill{min-width:46px; max-width:72px; width:54px}
   .dateline{text-align:center; font-size:16px; letter-spacing:1px; margin:30px 0 34px; font-weight:600}
 
-  .signgrid{display:grid; grid-template-columns:1fr 1fr; gap:22px; margin-top:8px; align-items:start}
+  .signgrid{display:grid; grid-template-columns:1fr; gap:22px; margin-top:8px; align-items:start; max-width:460px}
   .signbox{border:1px solid var(--line); border-radius:12px; padding:14px 15px 16px; background:#fff}
   .signbox .shead{display:flex; align-items:baseline; gap:8px; margin-bottom:4px}
   .signbox .role{font-size:13px; font-weight:800; background:var(--ink); color:#fff; border-radius:6px; padding:3px 9px}
@@ -229,11 +229,7 @@
       </div>
       <div class="signgrid">
         <div class="signbox">
-          <div class="shead"><span class="role" id="roleA">갑</span><span class="who" id="whoA">사용자</span></div>
-          <div class="nameline"><span class="t-nm">성명</span> <input class="fill" id="userName" placeholder="사용자(상호)" autocomplete="off" /> <span class="t-seal">인</span></div>
-        </div>
-        <div class="signbox">
-          <div class="shead"><span class="role" id="roleB">을</span><span class="who" id="whoB">권리자</span></div>
+          <div class="shead"><span class="who" id="whoB">권리자</span></div>
           <div class="nameline"><span class="t-nm">성명</span> <input class="fill" id="ownerName" placeholder="권리자 성명" autocomplete="off" /> <span class="t-seal">인</span></div>
           <div class="sigwrap">
             <canvas class="sigpad" id="sigB"></canvas>
@@ -368,7 +364,7 @@
     $("k1").textContent=L.k1; $("v1").textContent=L.v1; $("k2").textContent=L.k2; $("v2").textContent=L.v2; $("k3").textContent=L.k3; $("v3").textContent=L.v3;
     $("note1").textContent=L.n1; $("note2").textContent=L.n2; $("clause").textContent=L.clause;
     $("dateLabel").textContent=L.dateLabel; $("sy").textContent=L.y; $("sm").textContent=L.mo; $("sd").textContent=L.d;
-    $("roleA").textContent=L.roleA; $("whoA").textContent=L.whoA; $("roleB").textContent=L.roleB; $("whoB").textContent=L.whoB;
+    $("whoB").textContent=L.whoB;
     document.querySelectorAll(".t-nm").forEach(e=>e.textContent=L.nm);
     document.querySelectorAll(".t-seal").forEach(e=>e.textContent=L.seal);
     document.querySelectorAll(".t-sighint").forEach(e=>e.textContent=L.sighint);
@@ -485,7 +481,7 @@
   let padB;
   function setupForm(){
     const now=new Date();
-    $("shooter1").value=SHOP; $("userName").value=SHOP;
+    $("shooter1").value=SHOP;
     $("yy").value=now.getFullYear(); $("mm").value=now.getMonth()+1; $("dd").value=now.getDate();
     $("owner1").value=""; $("ownerName").value=""; $("ownerName").dataset.auto="1"; $("saveErr").textContent="";
     applyLang();
@@ -522,7 +518,7 @@
     $("saveBtn").disabled=true;
     if(!(await ensureSession())){ $("saveErr").textContent="로그인 세션이 만료됐어요. 로그아웃 후 다시 로그인해 주세요."; $("saveBtn").disabled=false; return; }
     const error = await insertConsent({
-      owner_name:owner, shooter:$("shooter1").value.trim()||null, user_name:$("userName").value.trim()||null,
+      owner_name:owner, shooter:$("shooter1").value.trim()||null, user_name:SHOP,
       consent_date:cdate, sign_owner:padB.data(), sign_user:null, lang:curLang, created_by:staffEmail||null
     });
     $("saveBtn").disabled=false;
@@ -603,9 +599,7 @@
       <p class="clause">${esc(L.clause)}</p>
       <div class="dateline">${esc(L.dateLabel)} ${esc(dateStr)}</div>
       <div class="signgrid">
-        <div class="signbox"><div class="shead"><span class="role">${esc(L.roleA)}</span><span class="who">${esc(L.whoA)}</span></div>
-          <div class="nameline">${esc(L.nm)} <b style="flex:1">${esc(d.user_name||'')}</b> ${esc(L.seal)}</div></div>
-        <div class="signbox"><div class="shead"><span class="role">${esc(L.roleB)}</span><span class="who">${esc(L.whoB)}</span></div>
+        <div class="signbox"><div class="shead"><span class="who">${esc(L.whoB)}</span></div>
           <div class="nameline">${esc(L.nm)} <b style="flex:1">${esc(d.owner_name)}</b> ${esc(L.seal)}</div>${sig(d.sign_owner)}</div>
       </div></div>`;
   }
