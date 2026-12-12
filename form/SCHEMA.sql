@@ -1,5 +1,5 @@
--- LEANON 초상권 사용 동의서 기록
--- Supabase SQL Editor 에서 1회 실행
+-- LEANON 서식 — 초상권 사용 동의서 기록
+-- Supabase SQL Editor 에서 1회 실행 (이미 portrait 때 실행했다면 생략 가능)
 
 create table if not exists portrait_consents (
   id            uuid primary key default gen_random_uuid(),
@@ -17,5 +17,4 @@ create index if not exists idx_portrait_created on portrait_consents(created_at 
 
 alter table portrait_consents enable row level security;
 
--- 직원(로그인) 전용: 익명 접근 불가
 create policy "auth all portrait_consents" on portrait_consents for all to authenticated using (true) with check (true);
