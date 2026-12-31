@@ -543,14 +543,25 @@
     selected.clear(); $("selAll").checked=false; updateSelUI();
     $("clist").innerHTML='<div class="empty">불러오는 중…</div>';
     await ensureSession();
-    let q = sb.from("portrait_consents").select("id,owner_name,consent_date,created_at")
-            .order("consent_date",{ascending:false,nullsFirst:false}).order("created_at",{ascending:false}).limit(500);
     const s=$("fStart").value, e=$("fEnd").value;
-    if(s) q=q.gte("consent_date", s);
-    if(e) q=q.lte("consent_date", e);
-    const { data, error } = await q;
+    const makeQ = ()=>{
+      let q = sb.from("portrait_consents").select("id,owner_name,consent_date,created_at")
+              .order("consent_date",{ascending:false,nullsFirst:false}).order("created_at",{ascending:false});
+      if(s) q=q.gte("consent_date", s);
+      if(e) q=q.lte("consent_date", e);
+      return q;
+    };
+    // PostgREST 기본 Max Rows=1000 → range로 전체 페이지네이션
+    const PAGE=1000; let all=[], from=0, error=null;
+    for(;;){
+      const r = await makeQ().range(from, from+PAGE-1);
+      if(r.error){ error=r.error; break; }
+      all = all.concat(r.data||[]);
+      if(!r.data || r.data.length < PAGE) break;
+      from += PAGE;
+    }
     if(error){ $("clist").innerHTML='<div class="empty">불러오기 실패: '+esc(error.message)+'</div>'; return; }
-    listRows=data||[]; renderList();
+    listRows=all; renderList();
   }
   function renderList(){
     if(!listRows.length){ $("clist").innerHTML='<div class="empty">해당 기간에 저장된 동의서가 없습니다.</div>'; return; }

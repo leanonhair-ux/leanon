@@ -441,9 +441,22 @@
 
   function monthStr(){ const n=new Date(); return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}`; }
 
+  /* ── PostgREST 기본 Max Rows=1000 → range로 전체 페이지네이션 ── */
+  async function fetchAll(makeQuery){
+    const PAGE=1000; let all=[], from=0;
+    for(;;){
+      const { data, error } = await makeQuery().range(from, from+PAGE-1);
+      if(error) return { data:null, error };
+      all = all.concat(data||[]);
+      if(!data || data.length < PAGE) break;
+      from += PAGE;
+    }
+    return { data:all, error:null };
+  }
+
   /* ── 로드: 회원 + 이번달 집계 ── */
   async function load(){
-    const { data:mem, error } = await sb.from("pass_members").select("*").order("name",{ascending:true});
+    const { data:mem, error } = await fetchAll(()=> sb.from("pass_members").select("*").order("name",{ascending:true}));
     if(error){ toast("불러오기 실패: "+error.message); return; }
     members = mem||[];
     $("sMembers").textContent = members.length + "명";
@@ -451,7 +464,7 @@
     renderList();
     // 이번달 충전/사용 집계
     const first = monthStr()+"-01T00:00:00";
-    const { data:tx } = await sb.from("pass_transactions").select("type,amount,bonus,created_at").gte("created_at", first);
+    const { data:tx } = await fetchAll(()=> sb.from("pass_transactions").select("type,amount,bonus,created_at").gte("created_at", first));
     let c=0,u=0; (tx||[]).forEach(t=>{ if(t.type==="charge") c+=Number(t.amount||0)+Number(t.bonus||0); else u+=Number(t.amount||0); });
     $("sCharge").textContent = won(c);
     $("sUse").textContent = won(u);
@@ -502,7 +515,7 @@
     renderMeta();
     $("hist").innerHTML = `<div class="empty">불러오는 중…</div>`;
     $("detail").classList.add("open");
-    const { data:tx, error } = await sb.from("pass_transactions").select("*").eq("member_id",id).order("created_at",{ascending:false});
+    const { data:tx, error } = await fetchAll(()=> sb.from("pass_transactions").select("*").eq("member_id",id).order("created_at",{ascending:false}));
     if(error){ $("hist").innerHTML = `<div class="empty">내역 불러오기 실패</div>`; return; }
     curTx = tx||[];
     // 원장 합계로 잔액 재검증 → 캐시 보정
