@@ -500,9 +500,18 @@
 
   /* ── 데이터 로드 ── */
   async function load(){
-    const { data, error } = await sb.from("consultations").select("*").order("created_at",{ascending:false});
-    if(error){ $("grid").innerHTML=`<div class="empty">불러오기 오류: ${esc(error.message)}</div>`; return; }
-    rows = data || [];
+    // PostgREST 기본 Max Rows=1000 → 한 번에 최대 1000행만 옴. range로 전체 페이지네이션.
+    const PAGE = 1000;
+    let all = [], from = 0;
+    for(;;){
+      const { data, error } = await sb.from("consultations").select("*")
+        .order("created_at",{ascending:false}).range(from, from+PAGE-1);
+      if(error){ $("grid").innerHTML=`<div class="empty">불러오기 오류: ${esc(error.message)}</div>`; return; }
+      all = all.concat(data||[]);
+      if(!data || data.length < PAGE) break;   // 마지막 페이지
+      from += PAGE;
+    }
+    rows = all;
     render();
   }
 
