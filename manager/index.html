@@ -363,14 +363,17 @@
   /* ── 2차 관리 암호 게이트 (채용관리·매니저실적 공용, 해시를 app_config에 저장) ── */
   function buildGate(){
     if(document.getElementById("pgOverlay")) return;
+    const ip="width:100%;border:1px solid #e6e1d9;border-radius:10px;background:#fff;padding:14px;font-size:16px;margin-bottom:10px";
     const o=document.createElement("div"); o.id="pgOverlay";
     o.style.cssText="position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;background:#efe9e1;padding:24px;font-family:inherit";
     o.innerHTML='<div style="width:100%;max-width:340px;text-align:center">'
       +'<div id="pgTitle" style="font-size:17px;font-weight:800;letter-spacing:1px;margin-bottom:6px">관리 암호</div>'
       +'<div id="pgHint" style="font-size:12.5px;color:#8a8377;margin-bottom:20px;line-height:1.5"></div>'
-      +'<input id="pgP1" type="password" placeholder="암호" autocomplete="off" style="width:100%;border:1px solid #e6e1d9;border-radius:10px;background:#fff;padding:14px;font-size:16px;margin-bottom:10px" />'
-      +'<input id="pgP2" type="password" placeholder="암호 확인" autocomplete="off" style="width:100%;border:1px solid #e6e1d9;border-radius:10px;background:#fff;padding:14px;font-size:16px;margin-bottom:10px;display:none" />'
+      +'<input id="pgP0" type="password" placeholder="현재 암호" autocomplete="off" style="'+ip+';display:none" />'
+      +'<input id="pgP1" type="password" placeholder="암호" autocomplete="off" style="'+ip+'" />'
+      +'<input id="pgP2" type="password" placeholder="암호 확인" autocomplete="off" style="'+ip+';display:none" />'
       +'<button id="pgBtn" style="width:100%;border:none;border-radius:10px;background:#1c1a17;color:#fff;font-size:15px;font-weight:700;padding:15px;cursor:pointer">확인</button>'
+      +'<div id="pgChg" style="font-size:12.5px;color:#8a8377;margin-top:14px;cursor:pointer;text-decoration:underline;display:none">암호 변경</div>'
       +'<div id="pgErr" style="color:#c0392b;font-size:13px;margin-top:12px;min-height:18px"></div></div>';
     document.body.appendChild(o);
   }
@@ -384,31 +387,45 @@
       if(error){ ov.style.display="none"; onPass(); return; }   // 테이블 미설정 시 통과(설정 전까지)
       existing = data ? data.value : null;
     }catch(_){ ov.style.display="none"; onPass(); return; }
-    const setMode = !existing;
-    $("pgTitle").textContent = setMode ? "관리 암호 설정" : "관리 암호 입력";
-    $("pgHint").textContent  = setMode ? "채용관리·매니저실적 전용 암호를 처음 설정합니다." : "채용관리·매니저실적 접근 암호를 입력하세요.";
-    $("pgP2").style.display  = setMode ? "block" : "none";
-    $("pgBtn").textContent   = setMode ? "설정" : "확인";
-    $("pgP1").value=""; $("pgP2").value=""; $("pgErr").textContent=""; $("pgP1").focus();
+    let mode = existing ? "enter" : "set";
+    function render(){
+      const set=mode==="set", chg=mode==="change";
+      $("pgTitle").textContent = set?"관리 암호 설정":(chg?"관리 암호 변경":"관리 암호 입력");
+      $("pgHint").textContent  = set?"채용관리·매니저실적 전용 암호를 처음 설정합니다.":(chg?"현재 암호 확인 후 새 암호로 변경합니다.":"채용관리·매니저실적 접근 암호를 입력하세요.");
+      $("pgP0").style.display = chg?"block":"none";
+      $("pgP2").style.display = (set||chg)?"block":"none";
+      $("pgP1").placeholder   = (set||chg)?"새 암호":"암호";
+      $("pgBtn").textContent   = set?"설정":(chg?"변경":"확인");
+      $("pgChg").style.display = existing?"block":"none";
+      $("pgChg").textContent   = chg?"취소":"암호 변경";
+      $("pgP0").value=""; $("pgP1").value=""; $("pgP2").value=""; $("pgErr").textContent="";
+      (chg?$("pgP0"):$("pgP1")).focus();
+    }
+    $("pgChg").onclick = ()=>{ if(!existing) return; mode=(mode==="change")?"enter":"change"; render(); };
     $("pgBtn").onclick = async ()=>{
       $("pgErr").textContent="";
       const p1=$("pgP1").value;
-      if(!p1){ $("pgErr").textContent="암호를 입력하세요."; return; }
-      if(setMode){
-        if(p1.length<4){ $("pgErr").textContent="4자 이상으로 설정하세요."; return; }
-        if(p1!==$("pgP2").value){ $("pgErr").textContent="확인 암호가 일치하지 않습니다."; return; }
-        const h=await sha256hex(p1);
-        const { error } = await sb.from("app_config").upsert({ key:"panel_passcode", value:h }, { onConflict:"key" });
-        if(error){ $("pgErr").textContent="저장 실패: "+error.message; return; }
-        ov.style.display="none"; onPass();
-      } else {
+      if(mode==="enter"){
         const h=await sha256hex(p1);
         if(h===existing){ ov.style.display="none"; onPass(); }
         else { $("pgErr").textContent="암호가 올바르지 않습니다."; $("pgP1").value=""; $("pgP1").focus(); }
+        return;
       }
+      if(mode==="change"){
+        const h0=await sha256hex($("pgP0").value);
+        if(h0!==existing){ $("pgErr").textContent="현재 암호가 올바르지 않습니다."; return; }
+      }
+      if(p1.length<4){ $("pgErr").textContent="새 암호는 4자 이상으로 설정하세요."; return; }
+      if(p1!==$("pgP2").value){ $("pgErr").textContent="확인 암호가 일치하지 않습니다."; return; }
+      const h=await sha256hex(p1);
+      const { error } = await sb.from("app_config").upsert({ key:"panel_passcode", value:h, updated_at:new Date().toISOString() }, { onConflict:"key" });
+      if(error){ $("pgErr").textContent="저장 실패: "+error.message; return; }
+      existing=h; ov.style.display="none"; onPass();
     };
-    $("pgP1").onkeydown=(e)=>{ if(e.key==="Enter"){ if(setMode) $("pgP2").focus(); else $("pgBtn").click(); } };
+    $("pgP0").onkeydown=(e)=>{ if(e.key==="Enter") $("pgP1").focus(); };
+    $("pgP1").onkeydown=(e)=>{ if(e.key==="Enter"){ if(mode==="enter") $("pgBtn").click(); else $("pgP2").focus(); } };
     $("pgP2").onkeydown=(e)=>{ if(e.key==="Enter") $("pgBtn").click(); };
+    render();
   }
 
   $("loginBtn").onclick = async () => {
