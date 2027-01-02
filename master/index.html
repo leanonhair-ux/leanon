@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>LEANON 관리자</title>
+<meta name="theme-color" content="#efe9e1" />
+<link rel="apple-touch-icon" href="/assets/app/icon-180.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="린온 관리자" />
+<meta name="mobile-web-app-capable" content="yes" />
+<style>
+  :root{ color-scheme:light; --ink:#1c1a17; --muted:#8a8377; --line:#e6e1d9; --bg:#efe9e1; --card:#ffffff; --accent:#2f6bd0; }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html,body{background:var(--bg)}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard",system-ui,sans-serif;
+       color:var(--ink); -webkit-font-smoothing:antialiased; -webkit-tap-highlight-color:transparent}
+  a{text-decoration:none; color:inherit}
+
+  .wrap{max-width:720px; margin:0 auto; padding:40px 16px 80px}
+  .head{text-align:center; margin-bottom:8px}
+  .head img{height:30px; width:auto; display:block; margin:0 auto 10px}
+  .head .fallback{font-size:24px; font-weight:800; letter-spacing:3px; margin-bottom:10px}
+  .head .role{display:inline-block; font-size:12px; font-weight:800; letter-spacing:2px; color:var(--muted);
+              border:1px solid var(--line); background:#fff; border-radius:30px; padding:5px 14px}
+
+  .seclabel{font-size:12.5px; font-weight:800; letter-spacing:1.5px; color:var(--muted); margin:32px 4px 12px}
+
+  .card{display:flex; align-items:center; gap:15px; background:#fff; border:1px solid var(--line); border-radius:16px;
+        padding:18px 20px; margin-bottom:11px; transition:background .1s, transform .05s}
+  .card:active{background:#faf7f2; transform:scale(.995)}
+  .card .ic{width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center;
+            font-size:21px; flex:0 0 auto; background:var(--ink); color:#fff}
+  .card.pub .ic{background:#fff; border:1px solid var(--line); color:var(--ink)}
+  .card .t{font-size:16.5px; font-weight:800}
+  .card .s{font-size:12.5px; color:var(--muted); margin-top:2px}
+  .card .go{margin-left:auto; color:var(--muted); font-size:20px}
+
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:11px}
+  .grid2 .card{margin-bottom:0}
+  @media(max-width:520px){ .grid2{grid-template-columns:1fr} }
+
+  .note{font-size:12px; color:var(--muted); text-align:center; margin-top:10px; line-height:1.6}
+  .foot{text-align:center; font-size:11px; color:var(--muted); letter-spacing:1px; margin-top:44px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="head">
+    <img src="/assets/brand/wordmark-dark.png" alt="LEANON"
+         onerror="this.outerHTML='&lt;div class=&quot;fallback&quot;&gt;LEANON&lt;/div&gt;'" />
+    <span class="role">관리자 메뉴</span>
+  </div>
+
+  <!-- 내부 관리 (직원 로그인 필요) -->
+  <div class="seclabel">내부 관리 · 직원 로그인</div>
+
+  <a class="card" href="/consult_admin/">
+    <div class="ic">📋</div>
+    <div><div class="t">상담 관리</div><div class="s">상담 신청 접수·배정·상담완료 기록</div></div>
+    <div class="go">›</div>
+  </a>
+
+  <a class="card" href="/hire_admin/">
+    <div class="ic">🧑‍💼</div>
+    <div><div class="t">채용 관리</div><div class="s">주니어·디자이너 지원서 조회·상태 관리</div></div>
+    <div class="go">›</div>
+  </a>
+
+  <a class="card" href="/manager/">
+    <div class="ic">📊</div>
+    <div><div class="t">매니저 실적</div><div class="s">월별·디자이너별 실적 입력·비교 대시보드</div></div>
+    <div class="go">›</div>
+  </a>
+
+  <a class="card" href="/membership/">
+    <div class="ic">💳</div>
+    <div><div class="t">정액권</div><div class="s">선불 충전권 충전·사용 전자서명·잔액</div></div>
+    <div class="go">›</div>
+  </a>
+
+  <a class="card" href="/form/">
+    <div class="ic">✍️</div>
+    <div><div class="t">서식 · 동의서</div><div class="s">초상권 사용 동의서 작성·서명·보관</div></div>
+    <div class="go">›</div>
+  </a>
+
+  <!-- 공개 페이지 -->
+  <div class="seclabel">공개 페이지 · 고객·지원자용</div>
+
+  <div class="grid2">
+    <a class="card pub" href="/consult/">
+      <div class="ic">💬</div>
+      <div><div class="t">상담 신청</div><div class="s">고객 상담 접수 폼</div></div>
+    </a>
+    <a class="card pub" href="/lookbook/">
+      <div class="ic">📷</div>
+      <div><div class="t">룩북</div><div class="s">스타일 갤러리</div></div>
+    </a>
+    <a class="card pub" href="/hire/">
+      <div class="ic">🌱</div>
+      <div><div class="t">주니어 지원</div><div class="s">인턴·주니어 채용</div></div>
+    </a>
+    <a class="card pub" href="/hire_designer/">
+      <div class="ic">✂️</div>
+      <div><div class="t">디자이너 지원</div><div class="s">디자이너 채용</div></div>
+    </a>
+    <a class="card pub" href="/careers/">
+      <div class="ic">📣</div>
+      <div><div class="t">채용 안내</div><div class="s">린온 인재상·복지</div></div>
+    </a>
+    <a class="card pub" href="/about/">
+      <div class="ic">🏠</div>
+      <div><div class="t">브랜드 소개</div><div class="s">린온헤어 소개</div></div>
+    </a>
+  </div>
+
+  <div class="note">내부 관리 도구는 각 페이지에서 직원 계정 로그인이 필요합니다.</div>
+  <div class="foot">LEANON HAIR · 관리자</div>
+
+</div>
+</body>
+</html>
