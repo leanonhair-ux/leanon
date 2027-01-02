@@ -198,7 +198,58 @@
     showLogin();
   }
   function showLogin(){ $("loginView").style.display="block"; $("appView").style.display="none"; }
-  function showApp(){ $("loginView").style.display="none"; $("appView").style.display="block"; renderStatusChips(); renderTrackChips(); renderPeriodChips(); load(); }
+  function showApp(){ $("loginView").style.display="none"; panelGate(()=>{ $("appView").style.display="block"; renderStatusChips(); renderTrackChips(); renderPeriodChips(); load(); }); }
+
+  /* ── 2차 관리 암호 게이트 (채용관리·매니저실적 공용, 해시를 app_config에 저장) ── */
+  function buildGate(){
+    if(document.getElementById("pgOverlay")) return;
+    const o=document.createElement("div"); o.id="pgOverlay";
+    o.style.cssText="position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;background:#efe9e1;padding:24px;font-family:inherit";
+    o.innerHTML='<div style="width:100%;max-width:340px;text-align:center">'
+      +'<div id="pgTitle" style="font-size:17px;font-weight:800;letter-spacing:1px;margin-bottom:6px">관리 암호</div>'
+      +'<div id="pgHint" style="font-size:12.5px;color:#8a8377;margin-bottom:20px;line-height:1.5"></div>'
+      +'<input id="pgP1" type="password" placeholder="암호" autocomplete="off" style="width:100%;border:1px solid #e6e1d9;border-radius:10px;background:#fff;padding:14px;font-size:16px;margin-bottom:10px" />'
+      +'<input id="pgP2" type="password" placeholder="암호 확인" autocomplete="off" style="width:100%;border:1px solid #e6e1d9;border-radius:10px;background:#fff;padding:14px;font-size:16px;margin-bottom:10px;display:none" />'
+      +'<button id="pgBtn" style="width:100%;border:none;border-radius:10px;background:#1c1a17;color:#fff;font-size:15px;font-weight:700;padding:15px;cursor:pointer">확인</button>'
+      +'<div id="pgErr" style="color:#c0392b;font-size:13px;margin-top:12px;min-height:18px"></div></div>';
+    document.body.appendChild(o);
+  }
+  async function sha256hex(s){ const b=await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,"0")).join(""); }
+  async function panelGate(onPass){
+    buildGate();
+    const ov=$("pgOverlay"); ov.style.display="flex";
+    let existing=null;
+    try{
+      const { data, error } = await sb.from("app_config").select("value").eq("key","panel_passcode").maybeSingle();
+      if(error){ ov.style.display="none"; onPass(); return; }   // 테이블 미설정 시 통과(설정 전까지)
+      existing = data ? data.value : null;
+    }catch(_){ ov.style.display="none"; onPass(); return; }
+    const setMode = !existing;
+    $("pgTitle").textContent = setMode ? "관리 암호 설정" : "관리 암호 입력";
+    $("pgHint").textContent  = setMode ? "채용관리·매니저실적 전용 암호를 처음 설정합니다." : "채용관리·매니저실적 접근 암호를 입력하세요.";
+    $("pgP2").style.display  = setMode ? "block" : "none";
+    $("pgBtn").textContent   = setMode ? "설정" : "확인";
+    $("pgP1").value=""; $("pgP2").value=""; $("pgErr").textContent=""; $("pgP1").focus();
+    $("pgBtn").onclick = async ()=>{
+      $("pgErr").textContent="";
+      const p1=$("pgP1").value;
+      if(!p1){ $("pgErr").textContent="암호를 입력하세요."; return; }
+      if(setMode){
+        if(p1.length<4){ $("pgErr").textContent="4자 이상으로 설정하세요."; return; }
+        if(p1!==$("pgP2").value){ $("pgErr").textContent="확인 암호가 일치하지 않습니다."; return; }
+        const h=await sha256hex(p1);
+        const { error } = await sb.from("app_config").upsert({ key:"panel_passcode", value:h }, { onConflict:"key" });
+        if(error){ $("pgErr").textContent="저장 실패: "+error.message; return; }
+        ov.style.display="none"; onPass();
+      } else {
+        const h=await sha256hex(p1);
+        if(h===existing){ ov.style.display="none"; onPass(); }
+        else { $("pgErr").textContent="암호가 올바르지 않습니다."; $("pgP1").value=""; $("pgP1").focus(); }
+      }
+    };
+    $("pgP1").onkeydown=(e)=>{ if(e.key==="Enter"){ if(setMode) $("pgP2").focus(); else $("pgBtn").click(); } };
+    $("pgP2").onkeydown=(e)=>{ if(e.key==="Enter") $("pgBtn").click(); };
+  }
 
   // 아이디만 입력하면 자동으로 로그인용 도메인을 붙임 (직원은 이메일 외울 필요 없음)
   const toEmail = v => { v=(v||"").trim(); return v.includes("@") ? v : v+"@leanon.co.kr"; };
